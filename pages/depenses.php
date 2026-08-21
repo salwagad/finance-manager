@@ -1,0 +1,115 @@
+<?php
+require_once '../config/database.php';
+require_once '../includes/functions.php';
+require_once '../includes/auth.php';
+
+if(!isLoggedIn()) {
+    redirect('login.php');
+}
+
+$db = new Database();
+$conn = $db->getConnection();
+
+// Ajouter une dépense
+if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] == 'add') {
+    $sql = "INSERT INTO depenses (type, montant, date, description, user_id) 
+            VALUES (:type, :montant, :date, :description, :user_id)";
+    $stmt = $conn->prepare($sql);
+    $stmt->execute([
+        ':type' => $_POST['type'],
+        ':montant' => $_POST['montant'],
+        ':date' => $_POST['date'],
+        ':description' => !empty($_POST['description']) ? $_POST['description'] : null,
+        ':user_id' => $_SESSION['user_id']
+    ]);
+    logAction($conn, $_SESSION['user_id'], 'Ajout dépense', $_SERVER['REMOTE_ADDR']);
+    $success = "Dépense ajoutée avec succès";
+}
+
+// Supprimer une dépense
+if(isset($_GET['delete'])) {
+    $stmt = $conn->prepare("DELETE FROM depenses WHERE id = :id");
+    $stmt->execute([':id' => (int)$_GET['delete']]);
+    logAction($conn, $_SESSION['user_id'], 'Suppression dépense #' . (int)$_GET['delete'], $_SERVER['REMOTE_ADDR']);
+    $success = "Dépense supprimée";
+}
+
+$stmt = $conn->query("SELECT d.*, u.nom as utilisateur FROM depenses d 
+                      LEFT JOIN users u ON d.user_id = u.id 
+                      ORDER BY d.date DESC");
+$depenses = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$totalDepenses = getTotalDepenses($conn);
+
+include '../includes/header.php';
+?>
+
+<h1>Gestion des Dépenses</h1>
+
+<?php if(isset($success)): ?>
+    <div class="alert alert-success"><?php echo $success; ?></div>
+<?php endif; ?>
+
+<div class="dashboard-stats">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-arrow-down"></i></div>
+        <div class="stat-info">
+            <h3>Total dépenses</h3>
+            <p class="loss"><?php echo number_format($totalDepenses, 0, ',', ' '); ?> FCFA</p>
+        </div>
+    </div>
+</div>
+
+<div class="table-container">
+    <h2>Ajouter une dépense</h2>
+    <form method="POST">
+        <input type="hidden" name="action" value="add">
+        <div class="form-group">
+            <label>Type</label>
+            <input type="text" name="type" placeholder="Ex : bureau, transport..." required>
+        </div>
+        <div class="form-group">
+            <label>Montant</label>
+            <input type="number" name="montant" step="0.01" required>
+        </div>
+        <div class="form-group">
+            <label>Date</label>
+            <input type="date" name="date" required>
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Ajouter</button>
+    </form>
+</div>
+
+<div class="table-container">
+    <h2>Liste des dépenses</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Montant</th>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach($depenses as $d): ?>
+            <tr>
+                <td><?php echo $d['id']; ?></td>
+                <td><?php echo htmlspecialchars($d['type']); ?></td>
+                <td><?php echo number_format($d['montant'], 0, ',', ' '); ?> FCFA</td>
+                <td><?php echo date('d/m/Y', strtotime($d['date'])); ?></td>
+                <td><?php echo htmlspecialchars($d['description']); ?></td>
+                <td><a href="depenses.php?delete=<?php echo $d['id']; ?>" class="btn btn-danger btn-sm delete-btn">Supprimer</a></td>
+            </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
+
+<?php include '../includes/footer.php'; ?>
