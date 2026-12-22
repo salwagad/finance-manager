@@ -11,6 +11,8 @@ RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
 
 # Document root = racine du projet (index.php, pages/, api/, assets/...)
 COPY . /var/www/html/
+# Le service Python n'est pas servi par Apache (il a son propre service Render)
+RUN rm -rf /var/www/html/ai-service
 
 EXPOSE 80
 # Adapte le port d'écoute d'Apache au port fourni par Render ($PORT)
