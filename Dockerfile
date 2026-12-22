@@ -11,8 +11,7 @@ RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
 
 # Document root = racine du projet (index.php, pages/, api/, assets/...)
 COPY . /var/www/html/
-COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 EXPOSE 80
-CMD ["docker-entrypoint.sh"]
+# Adapte le port d'écoute d'Apache au port fourni par Render ($PORT)
+CMD ["sh", "-c", "sed -i \"s/^Listen 80$/Listen ${PORT:-80}/\" /etc/apache2/ports.conf && sed -i \"s/:80>/:${PORT:-80}>/\" /etc/apache2/sites-available/000-default.conf && exec apache2-foreground"]
