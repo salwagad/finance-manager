@@ -2,6 +2,8 @@
 ai-service/.env
 .env
 .env.*
+config/email.local.php
+config/cacert.pem
 
 # Journaux
 *.log

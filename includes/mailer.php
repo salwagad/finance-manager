@@ -3,11 +3,47 @@
 
 require_once __DIR__ . '/../config/email.php';
 
-/** Envoie un e-mail. En mode DEV (pas de SMTP_USER), écrit le mail dans storage/mails/. */
+/** Envoie un e-mail. Priorité : API Brevo > SMTP > mode DEV (fichier storage/mails/). */
 function sendMail($to, $subject, $htmlBody, $textBody = '') {
     $cfg = require __DIR__ . '/../config/email.php';
+    $rawSubject = $subject;
 
-    $subject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+    // ---- MODE 1 : API Brevo ----
+    if (!empty($cfg['BREVO_API_KEY'])) {
+        $payload = [
+            'sender' => ['name' => $cfg['FROM_NAME'], 'email' => $cfg['FROM_EMAIL']],
+            'to' => [['email' => $to]],
+            'subject' => $rawSubject,
+            'htmlContent' => $htmlBody,
+            'textContent' => $textBody ?: strip_tags($htmlBody),
+        ];
+        $ch = curl_init('https://api.brevo.com/v3/smtp/email');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode($payload),
+            CURLOPT_HTTPHEADER => [
+                'api-key: ' . $cfg['BREVO_API_KEY'],
+                'Content-Type: application/json',
+                'Accept: application/json',
+            ],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 20,
+        ]);
+        if (!empty($cfg['CA_BUNDLE'])) {
+            curl_setopt($ch, CURLOPT_CAINFO, $cfg['CA_BUNDLE']);
+        }
+        $resp = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlErr = curl_error($ch);
+        if ($code >= 200 && $code < 300) {
+            $data = json_decode($resp, true) ?: [];
+            return ['ok' => true, 'dev' => false, 'via' => 'brevo', 'id' => $data['messageId'] ?? null];
+        }
+        $data = json_decode($resp, true) ?: [];
+        return ['ok' => false, 'via' => 'brevo', 'error' => $data['message'] ?? ($curlErr ?: "HTTP $code")];
+    }
+
+    $subject = '=?UTF-8?B?' . base64_encode($rawSubject) . '?=';
     $boundary = '----=_Part_' . md5(uniqid('', true));
 
     $headers = "From: " . $cfg['FROM_NAME'] . " <" . $cfg['FROM_EMAIL'] . ">\r\n";
