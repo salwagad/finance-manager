@@ -25,6 +25,12 @@ services:
       - fromGroup: smart-finance-secrets
       - key: DATABASE_URL
         sync: false              # coller l'URL Neon dans le dashboard Render
+      - key: APP_URL
+        value: https://smart-finance-app.onrender.com
+      - key: BREVO_API_KEY
+        sync: false              # coller la clé API Brevo dans le dashboard Render
+      - key: FROM_EMAIL
+        value: salwa.gadhgadhi@qostechnologie.com
       - key: AGENT_MODE
         value: api
       - key: AGENT_SERVICE_URL
