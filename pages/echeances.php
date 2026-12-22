@@ -10,9 +10,10 @@ if(!isLoggedIn()) {
 $db = new Database();
 $conn = $db->getConnection();
 
-$stmt = $conn->query("SELECT f.* FROM factures f 
-                      WHERE f.statut = 'non payé' 
+$stmt = $conn->prepare("SELECT f.* FROM factures f 
+                      WHERE f.entreprise_id = :eid AND f.statut = 'non payé' 
                       ORDER BY f.date_echeance ASC");
+$stmt->execute([':eid' => getEntrepriseId()]);
 $echeances = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $today = date('Y-m-d');

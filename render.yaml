@@ -1,0 +1,53 @@
+# Déploiement Render + Neon (gratuit)
+# Documentation : docs/DEPLOIEMENT_RENDER_NEON.md
+#
+# Render lit ce fichier (Blueprint) et crée les deux services web.
+
+envVarGroups:
+  - name: smart-finance-secrets
+    envVars:
+      - key: AGENT_SECRET
+        generateValue: true      # même secret partagé entre PHP et Python
+
+services:
+  # ---------------------------------------------------------------
+  # 1) Application PHP (interface + API + outils de l'agent)
+  # ---------------------------------------------------------------
+  - type: web
+    name: smart-finance-app
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /pages/login.php
+    envVars:
+      - fromGroup: smart-finance-secrets
+      - key: DATABASE_URL
+        sync: false              # coller l'URL Neon dans le dashboard Render
+      - key: AGENT_MODE
+        value: api
+      - key: AGENT_SERVICE_URL
+        value: https://smart-finance-ai.onrender.com
+
+  # ---------------------------------------------------------------
+  # 2) Service IA (FastAPI + Groq)
+  # ---------------------------------------------------------------
+  - type: web
+    name: smart-finance-ai
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./ai-service/Dockerfile
+    dockerContext: ./ai-service
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: smart-finance-secrets
+      - key: GROQ_API_KEY
+        sync: false              # coller la clé Groq dans le dashboard Render
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: APP_URL
+        value: https://smart-finance-app.onrender.com
+      - key: PHP_TOOLS_URL
+        value: https://smart-finance-app.onrender.com/api/tools.php

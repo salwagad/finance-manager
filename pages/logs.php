@@ -16,14 +16,16 @@ $conn = $db->getConnection();
 
 // Vider le journal
 if(isset($_GET['clear'])) {
-    $conn->exec("DELETE FROM logs");
+    $conn->prepare("DELETE FROM logs WHERE entreprise_id = :eid")->execute([':eid' => getEntrepriseId()]);
     logAction($conn, $_SESSION['user_id'], 'Vidage du journal', $_SERVER['REMOTE_ADDR']);
 }
 
-$stmt = $conn->query("SELECT l.*, u.nom as utilisateur FROM logs l 
+$stmt = $conn->prepare("SELECT l.*, u.nom as utilisateur FROM logs l 
                       LEFT JOIN users u ON l.user_id = u.id 
+                      WHERE l.entreprise_id = :eid
                       ORDER BY l.created_at DESC 
                       LIMIT 200");
+$stmt->execute([':eid' => getEntrepriseId()]);
 $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 include '../includes/header.php';

@@ -1,6 +1,10 @@
+</div>
+    <?php if(!empty($appLayout)): ?>
+        </div>
     </div>
+    <?php endif; ?>
     <footer>
-        <p>&copy; 2024 Smart Finance Manager - Tous droits réservés</p>
+        <p>&copy; 2026 SmartFinanceManager - Tous droits réservés</p>
     </footer>
     <script src="../assets/js/script.js"></script>
 </body>

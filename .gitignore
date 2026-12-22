@@ -1,0 +1,19 @@
+# Secrets et configuration locale
+ai-service/.env
+.env
+.env.*
+
+# Journaux
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Fichiers uploadés localement
+storage/*
+
+# Divers système
+Thumbs.db
+.DS_Store

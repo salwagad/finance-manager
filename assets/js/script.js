@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', function() {
     //     // Mettre à jour les données du dashboard
     // }, 60000);
 
-    console.log('Smart Finance Manager - Script chargé');
+    console.log('SmartFinanceManager - Script chargé');
 });
 
 // Fonctions utilitaires

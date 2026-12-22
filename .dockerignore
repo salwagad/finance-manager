@@ -1,0 +1,8 @@
+.git
+.gitignore
+docs
+ai-service
+*.log
+.env
+.env.*
+docker-compose.yml
