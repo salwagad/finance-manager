@@ -44,8 +44,8 @@ services:
     runtime: docker
     plan: free
     region: frankfurt
-    dockerfilePath: ./ai-service/Dockerfile
-    dockerContext: ./ai-service
+    dockerfilePath: ./Dockerfile.ai
+    dockerContext: .
     healthCheckPath: /health
     envVars:
       - fromGroup: smart-finance-secrets
