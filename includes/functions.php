@@ -95,6 +95,17 @@ function getFacturesNonPayees($conn) {
     return $stmt->fetchColumn();
 }
 
+/** Dossier de stockage des documents scannés : HORS de la racine web. */
+function scan_storage_dir() {
+    $dir = getenv('SCAN_STORAGE_DIR');
+    if (!$dir) {
+        // un niveau au-dessus du projet : jamais accessible par le navigateur
+        $dir = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'smart-finance-storage' . DIRECTORY_SEPARATOR . 'scans';
+    }
+    if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
+    return $dir;
+}
+
 function getFacturesRetard($conn) {
     $today = date('Y-m-d');
     $stmt = $conn->prepare("SELECT COUNT(*) FROM factures WHERE entreprise_id = :eid AND statut = 'non payé' AND date_echeance < :today");

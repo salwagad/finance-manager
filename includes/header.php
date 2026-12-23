@@ -43,6 +43,7 @@
                 <li><a href="../pages/depenses.php" class="<?php echo $currentPage == 'depenses.php' ? 'active' : ''; ?>"><i class="fas fa-arrow-down"></i> Dépenses</a></li>
                 <li><a href="../pages/revenus.php" class="<?php echo $currentPage == 'revenus.php' ? 'active' : ''; ?>"><i class="fas fa-arrow-up"></i> Revenus</a></li>
                 <li><a href="../pages/echeances.php" class="<?php echo $currentPage == 'echeances.php' ? 'active' : ''; ?>"><i class="fas fa-clock"></i> Échéances</a></li>
+                <li><a href="../pages/scanner.php" class="<?php echo $currentPage == 'scanner.php' ? 'active' : ''; ?>"><i class="fas fa-camera"></i> Scanner</a></li>
                 <li><a href="../pages/alertes.php" class="<?php echo $currentPage == 'alertes.php' ? 'active' : ''; ?>"><i class="fas fa-bell"></i> Alertes<?php if ($__nbAlertes > 0): ?> <span class="sidebar-badge"><?php echo $__nbAlertes; ?></span><?php endif; ?></a></li>
                 <?php if (hasRole(['admin','comptable'])): ?>
                     <li><a href="../pages/budgets.php" class="<?php echo $currentPage == 'budgets.php' ? 'active' : ''; ?>"><i class="fas fa-wallet"></i> Budgets</a></li>
