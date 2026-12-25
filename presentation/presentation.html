@@ -473,12 +473,12 @@
 </header>
 <main id="deck">
   <!-- 1. HERO -->
-  <section class="slide active" data-narr="Bonjour à tous ! Je suis <b>Salwa</b>, et je vous présente <b>Smart Finance Manager</b>, une application web de gestion financière multi-entreprises avec un assistant IA financier. L'objectif : gérer factures, paiements, dépenses, revenus, échéances, alertes et budgets dans un espace totalement isolé par entreprise.">
+  <section class="slide active" data-narr="Bonjour à tous ! Nous sommes <b>Salwa et Rawen</b>, et nous vous présentons <b>Smart Finance Manager</b>, une application web de gestion financière multi-entreprises avec un assistant IA financier. L'objectif : gérer factures, paiements, dépenses, revenus, échéances, alertes et budgets dans un espace totalement isolé par entreprise.">
     <div class="hero-wrap">
       <div class="hero-copy">
         <div class="hero-badge rev" style="--i:0"><span></span> Projet académique · ITEAM University</div>
-        <h1 class="rev" style="--i:1">Bonjour à tous 👋<br><span class="grad">je suis Salwa.</span></h1>
-        <p class="lead rev" style="--i:2">Je vous présente <b>Smart Finance Manager</b> : une application web de gestion financière multi-entreprises, avec un assistant IA qui répond en langage naturel à partir des données réelles de l'entreprise.</p>
+        <h1 class="rev" style="--i:1">Bonjour à tous 👋<br><span class="grad">nous sommes Salwa et Rawen.</span></h1>
+        <p class="lead rev" style="--i:2">Nous vous présentons <b>Smart Finance Manager</b> : une application web de gestion financière multi-entreprises, avec un assistant IA qui répond en langage naturel à partir des données réelles de l'entreprise.</p>
         <div class="chips rev" style="--i:3">
           <div class="chip">🐘 Base <b>PostgreSQL</b></div>
           <div class="chip">🐘 <b>PHP 8</b></div>
@@ -685,18 +685,7 @@
   </section>
 </main>
 
-<aside class="presenter">
-  <div class="bubble" id="bubble"></div>
-  <div class="aura" aria-hidden="true">
-    <i class="p c"></i><i class="p v"></i><i class="p g"></i><i class="p k"></i><i class="p c"></i><i class="p v"></i>
-    <span class="orbit o1"></span><span class="orbit o2"></span>
-  </div>
-  <div class="avatar-wrap">
-    <span class="ring"></span>
-    <span class="fallback">S</span>
-    <div class="who"><b>Salwa</b><span>Développeuse &amp; présentatrice</span></div>
-  </div>
-</aside>
+<div class="bubble" id="bubble"></div>
 
 <nav class="nav">
   <button id="play" aria-label="Lecture automatique" title="Lecture automatique">▶</button>
@@ -809,7 +798,7 @@
       .filter(function(v){ return /^fr/i.test(v.lang); })
       .sort(function(a, b){ return score(b) - score(a); });
     if (fr[0]) u.voice = fr[0];
-    var pres = document.querySelector(".presenter");
+    var pres = document.querySelector(".presenter") || { classList: { add: function(){}, remove: function(){}, toggle: function(){} } };
     pres.classList.add("talking");
     u.onboundary = function(e){
       clearInterval(revealTimer);
@@ -844,7 +833,8 @@
     if (voiceOn){ speak(); }
     else {
       window.speechSynthesis.cancel();
-      document.querySelector(".presenter").classList.remove("talking");
+      var pv = document.querySelector(".presenter");
+      if (pv) pv.classList.remove("talking");
     }
     if (playing) schedule();
   });
@@ -890,7 +880,8 @@
     narrate(); restartBars(); schedule();
     // Diapositive vidéo : photo compacte, vidéo agrandie, et on attend sa fin.
     var v = slides[idx].querySelector("video");
-    document.querySelector(".presenter").classList.toggle("compact", !!v);
+    var pv = document.querySelector(".presenter");
+    if (pv) pv.classList.toggle("compact", !!v);
     document.body.classList.toggle("video-mode", !!v);
     Array.prototype.forEach.call(document.querySelectorAll("video"), function(x){
       if (x !== v) x.pause();
